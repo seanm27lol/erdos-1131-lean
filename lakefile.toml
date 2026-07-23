@@ -1,0 +1,16 @@
+name = "erdos-1131"
+version = "1.0.0"
+defaultTargets = ["Erdos1131"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.28.0"
+
+[[lean_lib]]
+name = "Erdos1131"

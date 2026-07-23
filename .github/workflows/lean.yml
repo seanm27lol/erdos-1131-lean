@@ -1,0 +1,36 @@
+name: Lean proof
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the proof
+        uses: actions/checkout@v6
+
+      - name: Install elan
+        run: |
+          set -o pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the mathlib cache
+        run: lake exe cache get
+
+      - name: Reject unfinished proof escapes
+        run: |
+          if grep -R -n -P '\bsorry\b|\badmit\b|^[[:space:]]*axiom\b|\bunsafe\b' \
+              --include='*.lean' Erdos1131 Erdos1131.lean; then
+            exit 1
+          fi
+
+      - name: Build with warnings as errors
+        run: lake --wfail build
