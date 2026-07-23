@@ -1,0 +1,33 @@
+name: Formal Conjectures integration
+
+on:
+  push:
+    branches:
+      - ci/formal-1131-validation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-module:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the proposed Formal Conjectures branch
+        uses: actions/checkout@v6
+        with:
+          repository: seanm27lol/formal-conjectures
+          ref: agent/erdos-1131-disproof
+
+      - name: Install elan
+        run: |
+          set -o pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v1.4.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the mathlib cache
+        run: lake exe cache get
+
+      - name: Build Erdős Problem 1131 with warnings as errors
+        run: lake --wfail build 'FormalConjectures.ErdosProblems.«1131»'
